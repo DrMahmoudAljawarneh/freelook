@@ -1,26 +1,26 @@
 :root {
-    color-scheme: light;
+    color-scheme: dark;
     --font-sans: "Segoe UI Variable", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-    --bg-top: #f8fbff;
-    --bg-bottom: #eef4fb;
-    --mica-tint: rgba(255, 255, 255, 0.72);
-    --surface: rgba(255, 255, 255, 0.82);
-    --surface-strong: rgba(255, 255, 255, 0.94);
-    --surface-soft: #f5f9fe;
-    --border: rgba(0, 90, 158, 0.10);
-    --border-strong: rgba(15, 108, 189, 0.22);
-    --divider: rgba(15, 108, 189, 0.08);
-    --text: #1a1f26;
-    --muted: #5f6b7a;
-    --subtle: #667a92;
-    --primary: #0f6cbd;
-    --primary-strong: #115ea3;
-    --primary-soft: #e6f2ff;
-    --success: #107c41;
-    --warning: #8a6100;
-    --error: #c42b1c;
-    --shadow: 0 8px 24px rgba(15, 108, 189, 0.06);
-    --shadow-soft: 0 2px 8px rgba(15, 108, 189, 0.05);
+    --bg-top: #1b1b1b;
+    --bg-bottom: #111111;
+    --mica-tint: rgba(40, 40, 40, 0.72);
+    --surface: rgba(35, 35, 35, 0.86);
+    --surface-strong: rgba(44, 44, 44, 0.96);
+    --surface-soft: #242424;
+    --border: rgba(255, 255, 255, 0.10);
+    --border-strong: rgba(255, 255, 255, 0.20);
+    --divider: rgba(255, 255, 255, 0.08);
+    --text: #f3f3f3;
+    --muted: #c4c4c4;
+    --subtle: #9e9e9e;
+    --primary: #479ef5;
+    --primary-strong: #62abf5;
+    --primary-soft: #1b3a5c;
+    --success: #6ccb5f;
+    --warning: #fce100;
+    --error: #ff99a4;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    --shadow-soft: 0 2px 8px rgba(0, 0, 0, 0.25);
     --radius-lg: 14px;
     --radius-md: 10px;
     --radius-sm: 8px;
@@ -39,7 +39,7 @@ body {
     font-family: var(--font-sans);
     color: var(--text);
     background:
-        radial-gradient(circle at top left, rgba(15, 108, 189, 0.06), transparent 24%),
+        radial-gradient(circle at top left, rgba(71, 158, 245, 0.10), transparent 24%),
         linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
 }
 
@@ -75,7 +75,7 @@ select {
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
     pointer-events: none;
 }
 
@@ -85,7 +85,7 @@ select {
     gap: 20px;
     padding: 24px 28px;
     background:
-        linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(248, 251, 255, 0.84));
+        linear-gradient(180deg, rgba(46, 46, 46, 0.94), rgba(32, 32, 32, 0.88));
 }
 
 .page-eyebrow,
@@ -157,17 +157,17 @@ select {
 
 .status-saving {
     color: var(--warning);
-    background: #fff4ce;
+    background: #3d3300;
 }
 
 .status-success {
     color: var(--success);
-    background: #dff6dd;
+    background: #1e3a1e;
 }
 
 .status-error {
     color: var(--error);
-    background: #fde7e9;
+    background: #44201f;
 }
 
 .zoom-chip {
@@ -199,8 +199,8 @@ select {
 .info-card {
     padding-left: 18px;
     background:
-        linear-gradient(90deg, rgba(15, 108, 189, 0.92) 0 3px, rgba(255, 255, 255, 0) 3px),
-        linear-gradient(180deg, rgba(250, 253, 255, 0.96), rgba(245, 249, 254, 0.92));
+        linear-gradient(90deg, rgba(71, 158, 245, 0.92) 0 3px, rgba(255, 255, 255, 0) 3px),
+        linear-gradient(180deg, rgba(38, 38, 38, 0.96), rgba(30, 30, 30, 0.92));
 }
 
 .card-title,
@@ -270,26 +270,26 @@ select {
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-sm);
     outline: none;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
     transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
 }
 
 input::placeholder {
-    color: #8ea2b8;
+    color: #8d8d8d;
 }
 
 input:hover,
 select:hover {
-    border-color: rgba(15, 108, 189, 0.30);
+    border-color: rgba(71, 158, 245, 0.45);
 }
 
 input:focus,
 select:focus {
     border-color: var(--primary);
     box-shadow:
-        0 0 0 2px rgba(15, 108, 189, 0.18),
-        inset 0 1px 0 rgba(255, 255, 255, 0.95);
-    background: #ffffff;
+        0 0 0 2px rgba(71, 158, 245, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    background: #2b2b2b;
 }
 
 .input-with-suffix {
@@ -374,13 +374,13 @@ select {
 
 .btn-secondary {
     color: var(--primary-strong);
-    background: rgba(255, 255, 255, 0.78);
+    background: rgba(255, 255, 255, 0.06);
     border-color: var(--border-strong);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .btn-secondary:hover {
-    background: #f7fbff;
+    background: #2f2f2f;
 }
 
 @media (max-width: 760px) {

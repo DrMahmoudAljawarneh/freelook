@@ -60,8 +60,6 @@ fn load_resource_icon(app: &AppHandle, name: &str) -> Option<tauri::image::Image
 }
 
 pub fn create_tray(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
-    let is_macos = cfg!(target_os = "macos");
-
     // Build context menu
     let open_item = MenuItem::with_id(app, "open", "Open", true, None::<&str>)?;
     let refresh_item = MenuItem::with_id(app, "refresh", "Refresh", true, None::<&str>)?;
@@ -87,7 +85,8 @@ pub fn create_tray(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
 
     let _tray = TrayIconBuilder::with_id("main")
         .icon(default_icon)
-        .icon_as_template(is_macos)
+        // Show the colored Outlook icon instead of a monochrome template.
+        .icon_as_template(false)
         .menu(&menu)
         .on_menu_event(move |app, event| match event.id().as_ref() {
             "open" => {
@@ -129,30 +128,17 @@ pub fn create_tray(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
 }
 
 pub fn update_unread(app: AppHandle, has_unread: bool) -> Result<(), String> {
-    let is_macos = cfg!(target_os = "macos");
-
     if let Some(tray) = app.tray_by_id("main") {
-        let icon = if is_macos {
-            if has_unread {
-                load_resource_icon(&app, "outlook_macOS_unread.png")
-            } else {
-                load_resource_icon(&app, "outlook_macOS.png")
-            }
+        let icon = if has_unread {
+            load_resource_icon(&app, "outlook_macOS_unread.png")
+                .or_else(|| load_resource_icon(&app, "outlook_linux_unread.png"))
         } else {
-            if has_unread {
-                load_resource_icon(&app, "outlook_linux_unread.png")
-            } else {
-                app.path()
-                    .resolve("icons/512x512.png", tauri::path::BaseDirectory::Resource)
-                    .ok()
-                    .and_then(|path| load_icon(path).ok())
-                    .or_else(|| load_resource_icon(&app, "outlook_macOS.png"))
-            }
+            load_resource_icon(&app, "outlook_macOS.png")
         };
 
         if let Some(icon) = icon {
             let _ = tray.set_icon(Some(icon));
-            let _ = tray.set_icon_as_template(is_macos);
+            let _ = tray.set_icon_as_template(false);
         }
     }
 

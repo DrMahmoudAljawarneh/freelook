@@ -3,7 +3,7 @@ use std::sync::Mutex;
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 use tauri::{
     webview::{DownloadEvent, PageLoadEvent},
-    AppHandle, Manager, WebviewUrl, WebviewWindowBuilder,
+    AppHandle, Manager, Theme, WebviewUrl, WebviewWindowBuilder,
 };
 use tauri_plugin_notification::NotificationExt;
 
@@ -387,8 +387,9 @@ pub fn create_main_window(app: &AppHandle) -> Result<(), String> {
         "main",
         WebviewUrl::External(homepage_url.parse().unwrap()),
     )
-    .title("Freelook")
+    .title("Email")
     .user_agent(OUTLOOK_USER_AGENT)
+    .theme(Some(Theme::Dark))
     .inner_size(width, height)
     .position(x, y)
     .visible(false)
@@ -457,7 +458,7 @@ pub fn create_main_window(app: &AppHandle) -> Result<(), String> {
                         .app_handle()
                         .notification()
                         .builder()
-                        .title("Freelook: download complete")
+                        .title("Email: download complete")
                         .body(format!("Saved to {folder}/{name}"))
                         .show();
                 }
@@ -509,6 +510,8 @@ pub fn create_main_window(app: &AppHandle) -> Result<(), String> {
     })
     .build()
     .map_err(|e| e.to_string())?;
+
+    install_dark_titlebar(&window, "Email");
 
     // If the remembered frame falls outside every monitor (display unplugged,
     // resolution changed, different multi-monitor layout) the window would be
@@ -612,16 +615,76 @@ pub fn open_settings(app: AppHandle) -> Result<(), String> {
         WebviewUrl::App("view/setting.html".into()),
     )
     .title("Settings")
+    .theme(Some(Theme::Dark))
     .inner_size(960.0, 740.0)
     .min_inner_size(800.0, 500.0)
     .visible(true)
     .build()
     .map_err(|e| e.to_string())?;
 
+    install_dark_titlebar(&window, "Settings");
+
     let _ = window.set_focus();
 
     Ok(())
 }
+
+/// Replace the desktop-drawn (and therefore theme-dependent) title bar with a
+/// GTK header bar that stays dark regardless of the compositor or GTK theme.
+///
+/// Wayland compositors such as COSMIC draw server-side decorations using their
+/// own light palette, and `gtk-application-prefer-dark-theme` cannot recolour
+/// them. A client-side `GtkHeaderBar` is rendered by the app itself, so it
+/// follows our dark colours and keeps the minimise/maximise/close controls.
+#[cfg(target_os = "linux")]
+fn install_dark_titlebar(window: &tauri::WebviewWindow, title: &str) {
+    use gtk::prelude::*;
+
+    let Ok(gtk_window) = window.gtk_window() else {
+        return;
+    };
+
+    let header = gtk::HeaderBar::new();
+    header.set_show_close_button(true);
+    header.set_title(Some(title));
+    header.set_has_subtitle(false);
+
+    let css = gtk::CssProvider::new();
+    let _ = css.load_from_data(
+        br#"
+        headerbar {
+            background-color: #1b1b1b;
+            background-image: none;
+            border: none;
+            box-shadow: none;
+            color: #f5f5f5;
+            min-height: 38px;
+        }
+        headerbar .title {
+            color: #f5f5f5;
+            font-weight: 600;
+        }
+        headerbar button {
+            color: #f5f5f5;
+            background: transparent;
+            border-color: transparent;
+            box-shadow: none;
+            text-shadow: none;
+        }
+        headerbar button:hover {
+            background-color: #333333;
+        }
+        "#,
+    );
+    header
+        .style_context()
+        .add_provider(&css, gtk::STYLE_PROVIDER_PRIORITY_APPLICATION);
+
+    gtk_window.set_titlebar(Some(&header));
+}
+
+#[cfg(not(target_os = "linux"))]
+fn install_dark_titlebar(_window: &tauri::WebviewWindow, _title: &str) {}
 
 /// Restart the application
 pub fn restart_app(app: AppHandle) -> Result<(), String> {
@@ -684,7 +747,100 @@ pub fn is_calendar_deeplink(url: &str) -> bool {
         || url.contains("outlook.cloud.microsoft/calendar/0/deeplink")
 }
 
-/// Get the CSS for ad blocking
+/// Dark palette applied to Outlook's legacy Fabric and Fluent v9 theme tokens.
+///
+/// Outlook exposes its colours through CSS custom properties. Overriding the
+/// token set (rather than individual components) keeps the whole mail UI in
+/// sync, including panels that Outlook renders outside the inbox list.
+const DARK_THEME_CSS: &str = r#"
+    :root, html {
+        color-scheme: dark !important;
+
+        /* Legacy Fabric / OWA tokens */
+        --white: #141414 !important;
+        --black: #f5f5f5 !important;
+        --neutralDark: #f5f5f5 !important;
+        --neutralPrimary: #f5f5f5 !important;
+        --neutralPrimaryAlt: #eeeeee !important;
+        --neutralSecondary: #d6d6d6 !important;
+        --neutralTertiary: #b8b8b8 !important;
+        --neutralTertiaryAlt: #8f8f8f !important;
+        --neutralQuaternary: #3d3d3d !important;
+        --neutralQuaternaryAlt: #333333 !important;
+        --neutralLight: #2d2d2d !important;
+        --neutralLighter: #242424 !important;
+        --neutralLighterAlt: #1d1d1d !important;
+        --themeDarker: #0b4f8a !important;
+        --themeDark: #1268b3 !important;
+        --themeDarkAlt: #1a7ac9 !important;
+        --themePrimary: #479ef5 !important;
+        --themeSecondary: #62abf5 !important;
+        --themeTertiary: #7db8f7 !important;
+        --themeLight: #183a5a !important;
+        --themeLighter: #122c44 !important;
+        --themeLighterAlt: #0d1f30 !important;
+        --headerBackground: #1b1b1b !important;
+        --headerBackgroundSearch: #2b2b2b !important;
+        --headerTextIcons: #f5f5f5 !important;
+        --headerBrandText: #f5f5f5 !important;
+        --headerSearchBoxBackground: #2b2b2b !important;
+        --headerSearchBoxIcon: #d6d6d6 !important;
+        --headerSearchPlaceholderText: #b8b8b8 !important;
+        --headerSearchButtonBackground: #333333 !important;
+        --headerSearchButtonBackgroundHover: #3d3d3d !important;
+        --headerSearchButtonIcon: #f5f5f5 !important;
+        --headerButtonsBackground: #1b1b1b !important;
+        --headerButtonsBackgroundHover: #333333 !important;
+        --headerButtonsBackgroundSearch: #2b2b2b !important;
+        --headerButtonsBackgroundSearchHover: #3d3d3d !important;
+        --headerBadgeBackground: #479ef5 !important;
+        --headerBadgeText: #ffffff !important;
+        --searchBoxBackground: #2b2b2b !important;
+        --richUserContentBackground: #1b1b1b !important;
+        --composeNeutralBackground: #1f1f1f !important;
+        --composeNeutralLighterBackground: #2b2b2b !important;
+        --readingPaneCardBorder: #3d3d3d !important;
+        --readingPaneCardFocusBorder: #479ef5 !important;
+
+        /* Fluent v9 tokens used by the current Outlook shell */
+        --colorNeutralBackground1: #1f1f1f !important;
+        --colorNeutralBackground1Hover: #333333 !important;
+        --colorNeutralBackground2: #1a1a1a !important;
+        --colorNeutralBackground3: #141414 !important;
+        --colorNeutralBackground4: #0f0f0f !important;
+        --colorNeutralForeground1: #f5f5f5 !important;
+        --colorNeutralForeground1Hover: #ffffff !important;
+        --colorNeutralForeground2: #d6d6d6 !important;
+        --colorNeutralForeground3: #b8b8b8 !important;
+        --colorNeutralStroke1: #4a4a4a !important;
+        --colorNeutralStroke2: #3d3d3d !important;
+        --colorNeutralStrokeAccessible: #8f8f8f !important;
+        --colorSubtleBackground: transparent !important;
+        --colorSubtleBackgroundHover: #333333 !important;
+        --colorSubtleBackgroundPressed: #3d3d3d !important;
+        --colorBackgroundOverlay: rgba(0, 0, 0, 0.5) !important;
+    }
+
+    html, body {
+        background-color: #141414 !important;
+        color: #f5f5f5 !important;
+    }
+
+    #OwaTitleBar {
+        background-color: #1b1b1b !important;
+        color: #f5f5f5 !important;
+    }
+
+    #OwaTitleBar button {
+        color: #f5f5f5 !important;
+    }
+
+    #loadingScreen {
+        background-color: #141414 !important;
+    }
+"#;
+
+/// Get the CSS for ad blocking and the dark theme
 pub fn get_main_css(app: &AppHandle) -> String {
     let vertical = get_config_string(app, "verticalAdsClass", "pBKjV");
     let small = get_config_string(app, "smallAdsClass", "X1Kvq");
@@ -695,6 +851,7 @@ pub fn get_main_css(app: &AppHandle) -> String {
         .{vertical} {{ display: none !important; }}
         .{small} {{ display: none !important; }}
         .{premium} {{ display: none !important; }}
+        {DARK_THEME_CSS}
         "#
     )
 }
@@ -953,7 +1110,7 @@ pub fn get_unread_js(app: &AppHandle) -> String {
                     }}
                     if (unread.length) {{
                         window.__TAURI__.notification.sendNotification({{
-                            title: "Freelook - receiving " + unread.length + " NEW mails",
+                            title: "Email - receiving " + unread.length + " NEW mails",
                             body: body,
                         }});
                     }}

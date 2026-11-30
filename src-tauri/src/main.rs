@@ -25,6 +25,13 @@ fn silence_appindicator_deprecation() {
 }
 
 fn main() {
+    // Force GTK's dark widget palette. The window manager may still draw light
+    // server-side decorations, which is why the main windows also get a custom
+    // GTK header bar (see `windows::install_dark_titlebar`). Must be set before
+    // GTK is initialised.
+    #[cfg(target_os = "linux")]
+    std::env::set_var("GTK_THEME", "Adwaita:dark");
+
     silence_appindicator_deprecation();
     freelook_lib::run()
 }

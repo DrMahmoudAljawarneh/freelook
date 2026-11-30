@@ -1,7 +1,20 @@
+:root {
+    color-scheme: dark;
+}
+
+html,
+body {
+    background: #141414 !important;
+    color: #f3f3f3;
+}
+
 .ui.card {
     width: 300px;
     height: 300px;
     margin: 0;
+    background: #1f1f1f !important;
+    color: #f3f3f3 !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
 }
 
 .image.icon {

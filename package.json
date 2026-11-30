@@ -1,7 +1,7 @@
 {
   "name": "freelook",
-  "productName": "Freelook",
-  "version": "2.0.4",
+  "productName": "Email",
+  "version": "2.0.7",
   "description": "Outlook desktop application powered by Tauri",
   "author": "DrMahmoudAljawarneh",
   "repository": "https://github.com/DrMahmoudAljawarneh/freelook",

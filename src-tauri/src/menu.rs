@@ -27,7 +27,7 @@ pub fn create_menu(app: &AppHandle) -> Result<Menu<tauri::Wry>, Box<dyn std::err
     if is_macos {
         // macOS Application menu
         let app_menu = SubmenuBuilder::new(app, "Application")
-            .item(&PredefinedMenuItem::about(app, Some("Freelook"), None)?)
+            .item(&PredefinedMenuItem::about(app, Some("Email"), None)?)
             .separator()
             .item(&PredefinedMenuItem::quit(app, Some("Quit"))?)
             .build()?;
